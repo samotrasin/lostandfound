@@ -1,0 +1,315 @@
+===============================================================================
+                    ANDROID STUDIO AI PROMPT FOR LOST & FOUND APP
+===============================================================================
+
+Hi Android Studio AI! I need you to help me create a Lost & Found Android app that connects to my Spring Boot REST API. Here's what I need:
+
+PROJECT OVERVIEW:
+================
+I already have the Android app UI built with fragments and a single MainActivity. I need you to help me implement the backend integration logic for my Lost & Found app:
+
+**WHAT I ALREADY HAVE:**
+- Complete UI with fragments
+- MainActivity as the single activity
+- All layout files and navigation
+
+**WHAT I NEED YOU TO IMPLEMENT:**
+1. Retrofit API service integration
+2. HTTP Basic Authentication handling
+3. Data binding between API responses and existing UI components
+4. SharedPreferences for login state management
+5. Login/logout functionality
+6. CRUD operations for lost/found items
+
+**FOCUS AREAS:**
+- API integration code only (no UI changes)
+- Authentication flow with existing fragments
+- Data models and repository pattern
+- Error handling and loading states
+
+API DETAILS:
+===========
+Base URL: http://192.168.18.61:8080/
+Authentication: HTTP Basic Auth (email:password)
+
+API ENDPOINTS:
+=============
+
+PUBLIC (No Auth Required):
+--------------------------
+POST /api/users                    - Register new user
+POST /api/auth/login               - Login user
+GET  /api/lost-items               - Browse all lost items
+GET  /api/found-items              - Browse all found items
+GET  /api/users/{id}               - View user profile
+
+PROTECTED (Basic Auth Required):
+--------------------------------
+POST /api/lost-items               - Add new lost item
+PUT  /api/lost-items/{id}          - Edit lost item
+DELETE /api/lost-items/{id}        - Delete lost item
+POST /api/found-items              - Add new found item
+PUT  /api/found-items/{id}         - Edit found item
+DELETE /api/found-items/{id}       - Delete found item
+
+DATA MODELS NEEDED:
+==================
+
+User:
+-----
+{
+  "id": 1,
+  "name": "John Doe",
+  "email": "john@example.com",
+  "phoneNumber": "+1234567890",
+  "password": "password123",
+  "joinedDate": "2025-08-21T10:30:00",
+  "createdDate": "2025-08-21T10:30:00"
+}
+
+LostItem:
+---------
+{
+  "id": 1,
+  "title": "Lost iPhone 14",
+  "description": "Black iPhone with blue case",
+  "imageUrl": "https://example.com/image.jpg",
+  "lostDate": "2025-08-20",
+  "location": "Main Library",
+  "category": "Electronics",
+  "userId": 1,
+  "createdDate": "2025-08-21T10:30:00",
+  "updatedDate": "2025-08-21T10:30:00"
+}
+
+FoundItem:
+----------
+{
+  "id": 1,
+  "title": "Found Wallet",
+  "description": "Brown leather wallet",
+  "imageUrl": "https://example.com/wallet.jpg",
+  "foundDate": "2025-08-20",
+  "location": "Student Cafeteria",
+  "category": "Personal Items",
+  "userId": 1,
+  "createdDate": "2025-08-21T10:30:00",
+  "updatedDate": "2025-08-21T10:30:00"
+}
+
+LoginRequest:
+------------
+{
+  "email": "john@example.com",
+  "password": "password123"
+}
+
+LoginResponse:
+-------------
+{
+  "success": true,
+  "message": "Login successful",
+  "user": { /* User object */ }
+}
+
+REQUIRED FEATURES:
+=================
+
+1. AUTHENTICATION SYSTEM:
+-------------------------
+- Registration screen with name, email, phone, password fields
+- Login screen with email/password fields
+- Store login credentials securely (SharedPreferences)
+- HTTP Basic Auth for API calls
+- Auto-login on app restart
+- Logout functionality
+
+2. MAIN APP STRUCTURE:
+---------------------
+- Bottom navigation with: Home, Lost Items, Found Items, Profile
+- HomeFragment: Recent items overview
+- LostItemsFragment: Browse lost items with search
+- FoundItemsFragment: Browse found items with search
+- ProfileFragment: User info and logout
+
+3. ITEM MANAGEMENT:
+------------------
+- FloatingActionButton to add new items
+- CreateItemActivity: Form to add lost/found items
+- ItemDetailsActivity: View item details with edit/delete options
+- EditItemActivity: Modify user's own items
+- MyItemsActivity: Show user's posted items
+
+4. NETWORKING:
+-------------
+- Retrofit for API calls
+- OkHttp with Basic Auth interceptor
+- Proper error handling (401, 404, 500)
+- Loading states and progress indicators
+
+AUTHENTICATION FLOW:
+====================
+
+1. App Launch → Check if user logged in (SharedPreferences)
+2. If not logged in → Show Login/Register screens
+3. If logged in → Restore credentials and go to MainActivity
+4. Login → Store email/password → Set Basic Auth header
+5. For protected calls → Add "Authorization: Basic base64(email:password)"
+
+SAMPLE API CALLS:
+================
+
+Registration (No Auth):
+----------------------
+POST /api/users
+Content-Type: application/json
+{
+  "name": "John Doe",
+  "email": "john@example.com", 
+  "phoneNumber": "+1234567890",
+  "password": "password123"
+}
+
+Login (No Auth):
+---------------
+POST /api/auth/login
+Content-Type: application/json
+{
+  "email": "john@example.com",
+  "password": "password123"
+}
+
+Create Lost Item (Basic Auth):
+-----------------------------
+POST /api/lost-items
+Authorization: Basic am9obkBleGFtcGxlLmNvbTpwYXNzd29yZDEyMw==
+Content-Type: application/json
+{
+  "title": "Lost Phone",
+  "description": "iPhone 14 with blue case",
+  "lostDate": "2025-08-20",
+  "location": "Library",
+  "category": "Electronics",
+  "userId": 1
+}
+
+TECHNICAL REQUIREMENTS:
+======================
+
+Dependencies needed:
+-------------------
+implementation 'com.squareup.retrofit2:retrofit:2.9.0'
+implementation 'com.squareup.retrofit2:converter-gson:2.9.0'
+implementation 'com.squareup.okhttp3:okhttp:4.11.0'
+implementation 'com.squareup.okhttp3:logging-interceptor:4.11.0'
+implementation 'com.github.bumptech.glide:glide:4.15.1'
+implementation 'com.google.android.material:material:1.9.0'
+
+Permissions needed:
+------------------
+<uses-permission android:name="android.permission.INTERNET" />
+<uses-permission android:name="android.permission.CAMERA" />
+<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+
+KEY COMPONENTS TO CREATE:
+========================
+
+**BACKEND INTEGRATION ONLY (No UI Changes):**
+
+1. **API Layer:**
+   - ApiService.java - Retrofit interface with all API endpoints
+   - ApiClient.java - HTTP client with Basic Auth interceptor
+   - ApiRepository.java - Data repository pattern
+
+2. **Data Models:**
+   - User.java, LostItem.java, FoundItem.java, ReturnedItem.java
+   - Response wrappers and DTOs
+
+3. **Authentication Management:**
+   - UserSession.java - SharedPreferences for login state
+   - AuthManager.java - Login/logout functionality
+   - BasicAuthInterceptor.java - HTTP Basic Auth headers
+
+4. **Fragment Integration:**
+   - Connect existing fragments to API calls
+   - Update existing ViewModels/presenters with API logic
+   - Bind API responses to existing UI components
+
+5. **Error Handling:**
+   - NetworkResponse wrapper
+   - Error interceptors and callbacks
+   - Loading state management
+5. RegisterActivity.java - User registration
+6. MainActivity.java - Main navigation
+7. CreateItemActivity.java - Add items form
+8. ItemDetailsActivity.java - View/edit items
+9. LostItemsAdapter.java - RecyclerView adapter
+10. FoundItemsAdapter.java - RecyclerView adapter
+
+SECURITY IMPLEMENTATION:
+=======================
+
+Basic Auth Header Creation:
+--------------------------
+String credentials = email + ":" + password;
+String basicAuth = "Basic " + Base64.encodeToString(credentials.getBytes(), Base64.NO_WRAP);
+
+API Client with Interceptor:
+----------------------------
+OkHttpClient client = new OkHttpClient.Builder()
+    .addInterceptor(chain -> {
+        Request original = chain.request();
+        Request.Builder builder = original.newBuilder();
+        if (isLoggedIn()) {
+            builder.header("Authorization", getBasicAuthHeader());
+        }
+        return chain.proceed(builder.build());
+    })
+    .build();
+
+ERROR HANDLING:
+==============
+- 401 Unauthorized → Clear session, redirect to login
+- 404 Not Found → Show "Item not found" message
+- 500 Server Error → Show "Server error, try again"
+- Network Error → Show "Check internet connection"
+
+PLEASE CREATE:
+=============
+
+**IMPLEMENTATION PRIORITY ORDER:**
+
+1. **Authentication System (No UI changes):**
+   - UserSession class for SharedPreferences management
+   - AuthManager for login/logout operations
+   - BasicAuthInterceptor for API authentication
+   - Connect login logic to existing login fragment
+
+2. **API Integration Layer:**
+   - Complete Retrofit service interface
+   - ApiClient with proper interceptors
+   - Repository pattern for data management
+   - Response models and error handling
+
+3. **Fragment Integration:**
+   - Connect existing fragments to API calls
+   - Update existing click listeners with API operations
+   - Bind API responses to existing RecyclerViews/ListViews
+   - Add loading states to existing UI components
+
+4. **Data Flow:**
+   - Implement CRUD operations for lost/found items
+   - Connect form submissions to API endpoints
+   - Handle API responses in existing fragments
+   - Update existing data adapters with API data
+
+5. **Error Handling & Polish:**
+   - Network error handling with existing UI
+   - Session management and auto-logout
+   - Loading indicators for existing buttons/forms
+
+**START WITH:** Authentication system first - create the classes that handle login/logout and HTTP Basic Auth, then integrate them with my existing login fragment.
+
+Can you help me implement the authentication system that works with my existing fragment-based UI?
+
+===============================================================================
